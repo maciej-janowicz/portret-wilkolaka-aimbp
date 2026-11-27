@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portret młodego wilkołaka · Sprawa o liczby</title>
+<style>
+/* Układ: katalog aukcyjny muzeum — płótno z żywym portretem u góry, pod nim sale-rozdziały */
+:root{--tlo:#ebe6da;--karta:#fbf8f0;--tusz:#1d1b19;--szary:#665f52;--linia:#cbc0a8;--cam:#1f6f78;--ox:#8c2d3c;--zloto:#a07a24;--ok:#2f6b45;
+--t:"Cormorant Garamond",Garamond,Georgia,serif;--b:"Alegreya",Georgia,serif;--m:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--tlo:#15130f;--karta:#201d18;--tusz:#ece6d8;--szary:#a89f8c;--linia:#40392c;--cam:#6cc3cc;--ox:#e3808e;--zloto:#d9b45c;--ok:#74c795;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--tlo)}
+body{margin:0;color:var(--tusz);font:17px/1.55 var(--b);padding:0 max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+.wrap{max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--t);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(2.4rem,11vw,3.6rem)}h2{font-size:2rem}
+p{margin:0}.et{font:600 .72rem var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--szary)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--tlo);border-bottom:2px solid var(--tusz);padding:8px 0;margin-bottom:16px}
+.gora{max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.rzad{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.wynik{display:flex;justify-content:space-between;font:600 .8rem var(--m)}
+.lina{height:10px;background:var(--linia);display:flex;justify-content:space-between}.lina i{display:block;height:100%;transition:width .6s}
+#lc{background:var(--cam)}#lo{background:var(--ox)}
+button,input,select{font:inherit;color:var(--tusz)}
+.btn{font:600 .85rem var(--m);background:var(--karta);border:1.5px solid var(--tusz);padding:9px 12px;cursor:pointer;border-radius:3px}
+.btn.gl{background:var(--tusz);color:var(--tlo)}.btn[disabled]{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--zloto);outline-offset:2px}
+input,select{background:var(--karta);border:1.5px solid var(--linia);padding:9px;width:100%;min-width:0;border-radius:3px}
+.rama{border:10px solid var(--zloto);border-style:ridge;background:#e9dfc4;max-width:340px;width:100%;margin:0 auto}
+.rama canvas{display:block;width:100%;height:auto}
+.tabliczka{text-align:center;font:italic 600 1rem var(--t)}
+.scena{display:flex;flex-direction:column;gap:8px}.scena b{font:600 .74rem var(--m);text-transform:uppercase;letter-spacing:.06em;display:block;color:var(--zloto)}
+.karta{background:var(--karta);border-left:4px solid var(--tusz);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.karta ul{margin:0;padding-left:18px}
+.zad{background:var(--karta);border:1px solid var(--linia);padding:14px;display:flex;flex-direction:column;gap:10px}.zad.koniec{border-color:var(--ok)}
+.opcja{text-align:left;background:var(--tlo);border:1.5px solid var(--linia);padding:10px 12px;cursor:pointer;border-radius:3px}
+.opcja.zla{text-decoration:line-through;color:var(--ox);border-color:var(--ox)}.opcja.dobra{border-color:var(--ok);font-weight:700}
+.kol{display:flex;flex-direction:column;gap:8px}.pula{display:flex;flex-wrap:wrap;gap:6px}
+.zeton{font-size:.95rem;background:var(--tlo);border:1.5px solid var(--tusz);padding:6px 10px;border-radius:3px;cursor:pointer}
+.tor{min-height:46px;border:1.5px dashed var(--linia);padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+.dop{display:grid;grid-template-columns:1fr minmax(8rem,12rem);gap:8px;align-items:center}
+.wyj{border-top:1px dashed var(--linia);padding-top:8px;font-size:.95rem}.zle{color:var(--ox)}.ok{color:var(--ok)}
+.sale{list-style:none;padding:0;margin:0}.sale button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linia);padding:11px 0;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+.sale button[disabled]{color:var(--szary);cursor:default}.sale small{display:block;font:.72rem var(--m);color:var(--szary)}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dwa .btn[aria-pressed=true][data-s=c]{background:var(--cam);color:var(--tlo)}.dwa .btn[aria-pressed=true][data-s=o]{background:var(--ox);color:var(--tlo)}
+.duzy{font:600 clamp(3rem,18vw,6rem)/1 var(--m);font-variant-numeric:tabular-nums}
+dialog{background:var(--karta);color:var(--tusz);border:2px solid var(--tusz);width:calc(100% - 28px);max-width:620px;max-height:85vh}
+dt{font-weight:700}dd{margin:0 0 8px;color:var(--szary)}
+
+.material{display:flex;flex-direction:column;gap:8px}.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font:.85rem var(--m);font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--linia);padding:6px 4px;text-align:center;background:var(--karta)}
+.os{display:flex;height:22px;border:1px solid var(--linia)}.os i{display:block}.os .cz{background:repeating-linear-gradient(45deg,var(--linia) 0 3px,transparent 3px 7px)}.os .pr{background:var(--ox)}
+.flow{display:flex;flex-direction:column;gap:6px;text-align:center}.flow span{background:var(--karta);border:1.5px solid var(--tusz);border-radius:10px;padding:8px}
+#kol{width:100%;height:auto}input[type=range]{padding:0;min-height:36px;accent-color:var(--ox)}
+.srodek{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--linia);padding:8px 0;cursor:pointer}.srodek input{width:22px;height:22px}.srodek small{display:block;font:.75rem var(--m);color:var(--szary)}
+.cele{list-style:none;padding:0;margin:0}.dyplom{text-align:center;border:3px double var(--zloto)}
+input,select{font-size:16px}
+</style>
+</head>
+<body>
+<header id="pasek"><div class="gora">
+ <div class="rzad"><span><button class="btn" id="bSale">Sale</button> <button class="btn" id="bSl">Słowniczek</button></span><span id="zegar" style="font:600 .85rem var(--m)">--:--</span></div>
+ <div class="wynik"><span id="wc" style="color:var(--cam)">Cambridge 0 🐜</span><span id="wo" style="color:var(--ox)">0 🐜 Oksford</span></div>
+ <div class="lina"><i id="lc"></i><i id="lo"></i></div>
+</div></header>
+<main class="wrap" id="ekran" aria-live="polite"></main>
+<dialog id="sl"><div class="rzad"><h2>Słowniczek</h2><button class="btn" id="slX">Zamknij</button></div><dl id="slL"></dl></dialog>
+<script>
+const SRODKI=[
+ {id:"k",n:"Trzeci konserwator",o:"+1 osoba przy konserwacji",c:6},
+ {id:"l",n:"Lista kontrolna konserwacji",o:"poprawki: 25% → 10%",c:3},
+ {id:"a",n:"Trzeci opiekun aklimatyzacji",o:"+1 osoba",c:5},
+ {id:"w",n:"Czwarty wielbłąd z woźnicą",o:"+1 zespół transportowy",c:4},
+ {id:"p",n:"Gotowy wzór polisy",o:"ubezpieczenie: 2,5 h → 1 h",c:2},
+ {id:"f",n:"Formularz w telefonie",o:"rejestracja: 2 h → 0,5 h",c:2},
+ {id:"t",n:"Wspólne trasy z Krakowem",o:"transport: 10 h → 8,5 h",c:3}];
+const BUDZET=12,NAPLYW=9;
+function model(w){const ma=x=>w.includes(x);
+ const st=[["rejestracja",1,ma("f")?.5:2,0],["konserwacja",ma("k")?3:2,6,ma("l")?.1:.25],["ubezpieczenie",1,ma("p")?1:2.5,0],["aklimatyzacja",ma("a")?3:2,7,0],["transport",ma("w")?4:3,ma("t")?8.5:10,0]]
+  .map(([n,m,t,r])=>{const v=1/(1-r),rho=NAPLYW*t*v/(m*40);return{n,m,t,r,rho,T:rho<1?v*(t+rho/(1-rho)*t/m):Infinity}});
+ const [a,b,c,d,e]=st;
+ return{st,cykl:a.T+b.T+Math.max(c.T,d.T)+e.T,max:Math.max(...st.map(s=>s.rho)),koszt:SRODKI.filter(s=>ma(s.id)).reduce((x,s)=>x+s.c,0)}}
+"use strict";
+const MIN=45,KL="portret-wilkolaka-aimpb-w5";
+let S={start:null,imie:"",nr:"",str:"c",odp:{},bud:{proby:0,wyb:[],hist:[],koniec:false}};
+try{const r=localStorage.getItem(KL);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const zapisz=()=>{try{localStorage.setItem(KL,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),E=$("#ekran");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pl=(x,d=2)=>String(+x.toFixed(d)).replace(".",",");
+/* ---------- dane osobiste (z numeru albumu) ---------- */
+function los(ziarno){let h=2166136261;for(const c of String(ziarno))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+ const r=()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296};
+ r.z=a=>a[Math.floor(r()*a.length)];
+ r.mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};return r}
+function dane(nr){const r=los("AiMPB5|"+nr);
+ // sala 1: jedna sprawa
+ let t=0;const os=["Przyjęcie zgłoszenia","Oględziny portretu","Podpisanie umowy","Zawieszenie ramy"].map((n,i)=>{
+  const cz=r.z([[2,4,6],[8,10,14],[12,16,20],[10,14,18]][i]),p=r.z([[1,2],[2,3,4],[1,3,5],[4,6]][i]);const pocz=t+cz;t=pocz+p;return{n,pocz,kon:t,p}});
+ const praca=os.reduce((s,o)=>s+o.p,0),cykl=t;
+ // sala 2: dziewięć spraw, jedna z pełnią
+ const baza=r.z([40,50,60]),krok=r.mix([0,2,3,5,7,8,11,14]).map(x=>baza+x);
+ let pelnia=baza*4;while((krok.reduce((a,b)=>a+b,0)+pelnia)%9)pelnia++;
+ const sp=r.mix([...krok,pelnia]),pos=[...sp].sort((a,b)=>a-b);
+ // sala 3: przepływ
+ const t1=r.z([4,6,8]),pp=r.z([[.2,[16,24,32]],[.25,[12,18,24]]]),poprawka=pp[0],t2=r.z(pp[1]),
+  ub=r.z([20,24,30]),ak=r.z([36,40,48]),zam=r.mix([["Ubezpieczenie",ub],["Aklimatyzacja mrówek",ak]]),
+  px=r.z([.7,.8]),g1=10,g2=30,t5=r.z([2,4,6]),
+  wp=Math.round(t2/(1-poprawka)*100)/100,wa=ak,wx=Math.round((px*g1+(1-px)*g2)*100)/100;
+ // sala 4: pule
+ const lam=10,inne=r.mix([.4,.5,.6,.75]),gl=r.z([.9,.95]);
+ const pule=r.mix([["kustosz",2,gl],["konserwator",5,.7],["tragarz mrówek",1,inne[0]],["rzecznik prasowy",3,inne[1]]])
+  .map(([n,m,rho])=>({n,m,rho,t:Math.round(rho*m*40/lam*100)/100}));
+ const waska=pule.reduce((a,b)=>b.rho>a.rho?b:a),pytana=r.z(pule.filter(p=>p!==waska));
+ // sala 5 i 6
+ const ts=r.z([2,3,4]),ro=r.z([.75,.8]),
+  lt=r.z([10,15,20]),wd=r.z([6,8,12]),L2=r.z([24,36,48]),l2=r.z([4,6,12]);
+ return{os,praca,cykl,sp,pos,srednia:sp.reduce((a,b)=>a+b,0)/9,med:pos[4],p80:pos[7],pelnia,
+  t1,t2,poprawka,zam,ub,ak,px,g1,g2,t5,wp,wa,wx,suma:Math.round((t1+wp+wa+wx+t5)*100)/100,
+  lam,pule,waska,pytana,ts,ro,lt,wd,L2,l2}}
+/* ---------- sale ---------- */
+const pct=x=>Math.round(x*100)+"%";
+const tabela=(g,w)=>`<div class="tab"><table><tr>${g.map(x=>`<th>${x}</th>`).join("")}</tr>${w.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+function os_czasu(d){return`<div class="os" aria-hidden="true">${d.os.map(o=>`<i class="cz" style="flex:${o.pocz-(d.os[d.os.indexOf(o)-1]?.kon||0)}"></i><i class="pr" style="flex:${o.p}"></i>`).join("")}</div><p class="et">kreski: czekanie · pełny kolor: praca</p>`}
+function sale(d){return[
+{t:"Zegar w gablocie",tem:"czas pracy, oczekiwania, cyklu",od:0,do:5,
+ sc:[["Herlock Sholmes","Dwa muzea, jeden portret i żadnej liczby. Yaciey odda dzieło temu, kto zmierzy swój proces. Zaczynamy od zegarka."],
+     ["Yaciey","Mrówka, która stoi w kolejce, też wygląda na bardzo zajętą. Proszę się nie dać nabrać."]],
+ k:`<ul><li><b>czas pracy</b>: ktoś coś robi</li><li><b>czas oczekiwania</b>: sprawa leży</li><li><b>czas cyklu</b>: od zgłoszenia (godz. 0) do końca</li><li><b>efektywność</b> = praca / cykl</li></ul>`,
+ extra:`<p>Sprawa nr 1. Godziny robocze liczone od zgłoszenia:</p>${tabela(["czynność","początek","koniec"],d.os.map(o=>[o.n,o.pocz,o.kon]))}${os_czasu(d)}`,
+ q:[{t:"dop",q:"Co jest czym?",el:[["konserwator ogląda portret przez lupę","praca"],["teczka leży na biurku dyrektora","oczekiwanie"],["od zgłoszenia aż do zawieszenia ramy","cykl"]],e:"Pracę ktoś wykonuje, czekanie się dzieje samo, cykl obejmuje jedno i drugie."},
+  {t:"num",q:"Ile godzin pracy poświęcono sprawie?",a:d.praca,e:`Suma różnic koniec − początek: ${d.os.map(o=>o.p).join(" + ")} = ${d.praca} h.`},
+  {t:"num",q:"Ile godzin wynosi czas cyklu?",a:d.cykl,e:`Od godziny 0 do końca ostatniej czynności: ${d.cykl} h.`},
+  {t:"num",q:"Ile godzin sprawa czekała?",a:d.cykl-d.praca,e:`${d.cykl} − ${d.praca} = ${d.cykl-d.praca} h.`},
+  {t:"num",q:"Jaka jest efektywność czasu cyklu w procentach? (do liczby całkowitej)",a:100*d.praca/d.cykl,tol:.6,e:`${d.praca} / ${d.cykl} ≈ ${pct(d.praca/d.cykl)}.`}]},
+{t:"Dziennik pełni",tem:"średnia, mediana, percentyl",od:5,do:11,
+ sc:[["Prof. Barnaba Ostokrzew, Ashmolean Museum","Nasza średnia jest znakomita. Prawie zawsze."],
+     ["Dr Penelopa Gęsiopiór, Muzeum Fitzwilliama","Prawie? A ta sprawa, która utknęła, gdy portret zawył?"],
+     ["Herlock Sholmes","Dziewięć przypadków. Jeden pachnie sierścią."]],
+ k:`<ul><li><b>średnia</b> = suma / liczba</li><li><b>mediana</b>: środkowa po uporządkowaniu</li><li><b>percentyl 80</b> (najbliższa ranga): po uporządkowaniu bierzemy element nr 0,8·n, zaokrąglone <b>w górę</b></li></ul>`,
+ extra:`<p>Czasy cyklu dziewięciu spraw (h), w kolejności wpływu:</p>${tabela(d.sp.map((_,i)=>"#"+(i+1)),[d.sp])}<p class="et">tabelę można przesuwać palcem</p>`,
+ q:[{t:"num",q:"Średni czas cyklu (h)?",a:d.srednia,tol:.05,e:`Suma ${d.srednia*9}, podzielona przez 9: ${d.srednia} h.`},
+  {t:"num",q:"Mediana (h)?",a:d.med,e:`Po uporządkowaniu: ${d.pos.join(", ")}. Piąta to ${d.med}.`},
+  {t:"num",q:"Percentyl 80 (h)?",a:d.p80,e:`0,8 · 9 = 7,2, w górę: 8. Ósma wartość to ${d.p80}.`},
+  {t:"mc",q:"Dlaczego średnia tak różni się od mediany?",o:["Jedna bardzo długa sprawa ciągnie średnią w górę","Mediana pomija połowę danych, więc jest błędna","Dziewięć to liczba nieparzysta","Portret fałszuje zegary"],e:`Winna sprawa trwająca ${d.pelnia} h (pełnia!). Mediana jest na nią odporna.`},
+  {t:"mc",q:"W dzienniku mamy tylko godziny zakończenia czynności. Czego nie da się wtedy policzyć?",o:["osobno czasu pracy i czasu oczekiwania","liczby spraw","kolejności czynności","nazw czynności"],e:"Bez znacznika początku praca i czekanie zlewają się w jedno."}]},
+{t:"Droga mrówki",tem:"sekwencja, pętla, AND, XOR",od:11,do:18,
+ sc:[["Kronikarz","Mrówka-posłanka przechodzi przez cały proces przyjęcia portretu. Bywa, że dwa razy przez to samo biurko."],
+     ["Dr Gęsiopiór","Dodałam wszystkie czasy. Wyszło mi czterysta lat."],["Herlock Sholmes","Dodała pani także te, które biegną równocześnie."]],
+ k:`<ul><li>jedno po drugim: <b>suma</b></li><li>pętla z prawdopodobieństwem r: <b>T / (1 − r)</b></li><li>równolegle (AND): <b>maksimum</b></li><li>alternatywa (XOR): <b>średnia ważona</b></li></ul>`,
+ extra:`<div class="flow">
+ <span>① Zgłoszenie · ${d.t1} h</span>
+ <span>② Ocena konserwatorska · ${d.t2} h<br><small>↺ powtarzana z prawdopodobieństwem ${pl(d.poprawka)}</small></span>
+ <div class="dwa"><span>③a ${d.zam[0][0]} · ${d.zam[0][1]} h</span><span>③b ${d.zam[1][0]} · ${d.zam[1][1]} h</span></div><p class="et">③ równolegle (+)</p>
+ <div class="dwa"><span>④a Zwykła gablota (${pct(d.px)}) · ${d.g1} h</span><span>④b Gablota srebrnoodporna (${pct(1-d.px)}) · ${d.g2} h</span></div><p class="et">④ jedna z dróg (×)</p>
+ <span>⑤ Wernisaż · ${d.t5} h</span></div>`,
+ q:[{t:"num",q:"Średni czas kroku ② razem z powtórkami (h)?",a:d.wp,tol:.05,e:`${d.t2} / (1 − ${pl(d.poprawka)}) = ${pl(d.wp)} h.`},
+  {t:"num",q:"Czas bloku ③ (h)?",a:d.wa,e:`max(${d.ub}, ${d.ak}) = ${d.wa} h.`},
+  {t:"num",q:"Średni czas bloku ④ (h)?",a:d.wx,tol:.05,e:`${pl(d.px)}·${d.g1} + ${pl(1-d.px)}·${d.g2} = ${pl(d.wx)} h.`},
+  {t:"num",q:"Czas cyklu całego procesu (h)?",a:d.suma,tol:.1,e:`${d.t1} + ${pl(d.wp)} + ${d.wa} + ${pl(d.wx)} + ${d.t5} = ${pl(d.suma)} h.`},
+  {t:"mc",q:"Które skrócenie o 4 godziny NIE zmieni czasu cyklu?",o:["ubezpieczenia","aklimatyzacji mrówek","zgłoszenia","wernisażu"],e:"Ubezpieczenie to krótsza gałąź równoległa. I tak czekamy na mrówki."}]},
+{t:"Kto korkuje korytarz?",tem:"zdolność, obciążenie, wąskie gardło",od:18,do:24,
+ sc:[["Prof. Ostokrzew","Zatrudnijmy więcej ludzi tam, gdzie praca trwa najdłużej!"],["Herlock Sholmes","Najdłużej to nie znaczy najciaśniej. Proszę policzyć, ilu ich tam jest."]],
+ k:`<ul><li>zdolność puli = m · 40 / t (spraw na tydzień)</li><li>obciążenie ρ = napływ / zdolność</li><li><b>wąskie gardło</b>: najwyższe ρ</li></ul>`,
+ extra:`<p>Wpływa <b>${d.lam} spraw tygodniowo</b>. Tydzień pracy: 40 h.</p>${tabela(["pula","osób (m)","h na sprawę (t)"],d.pule.map(p=>[p.n,p.m,pl(p.t)]))}`,
+ q:[{t:"num",q:`Jakie obciążenie ma pula „${d.pytana.n}”? (w procentach)`,a:100*d.pytana.rho,tol:.6,e:`${d.lam} · ${pl(d.pytana.t)} / (${d.pytana.m} · 40) = ${pct(d.pytana.rho)}.`},
+  {t:"mc",q:"Która pula jest wąskim gardłem?",o:[d.waska.n,...d.pule.filter(p=>p!==d.waska).map(p=>p.n)],e:d.pule.map(p=>`${p.n}: ${pct(p.rho)}`).join(", ")+"."},
+  {t:"num",q:"Ile spraw tygodniowo najwyżej przerobi cały proces? (do jednego miejsca po przecinku)",a:d.lam/d.waska.rho,tol:.11,e:`Tyle, ile wąskie gardło: ${d.waska.m} · 40 / ${pl(d.waska.t)} ≈ ${pl(d.lam/d.waska.rho,1)}.`},
+  {t:"mc",q:"Pula inna niż wąskie gardło zaczyna pracować dwa razy szybciej. Co ze zdolnością całego procesu?",o:["nie zmienia się","podwaja się","rośnie o połowę","spada do zera"],e:"O zdolności decyduje wąskie gardło."}]},
+{t:"Kolejka do wilkołaka",tem:"obciążenie a czekanie",od:24,do:30,sym:true,
+ sc:[["Kronikarz","Wilkołak z portretu przyjmuje mrówki pojedynczo: każdą trzeba podrapać za uchem."],["Yaciey","Proszę poruszać suwakiem. Najpierw 50, potem 80, potem 95. I patrzeć, nie rozmawiać."]],
+ k:`<ul><li>model: jeden wykonawca, losowe przyjścia i losowe czasy (M/M/1)</li><li>średnie czekanie <b>W = ρ / (1 − ρ) · t</b></li></ul>`,
+ q:[{t:"num",q:`Obsługa trwa średnio ${d.ts} h, obciążenie ρ = ${pl(d.ro)}. Ile godzin się czeka?`,a:d.ro/(1-d.ro)*d.ts,tol:.05,e:`${pl(d.ro)} / ${pl(1-d.ro)} · ${d.ts} = ${pl(d.ro/(1-d.ro)*d.ts)} h.`},
+  {t:"num",q:`Ta sama obsługa (${d.ts} h), ale ρ = 0,95. Ile godzin się czeka?`,a:19*d.ts,tol:.1,e:`0,95 / 0,05 = 19, razy ${d.ts} = ${19*d.ts} h.`},
+  {t:"mc",q:"Dlaczego nie planuje się obciążenia 100%?",o:["przy losowym napływie kolejka rośnie wtedy bez ograniczeń","bo zabrania tego notacja BPMN","bo mrówki mają związek zawodowy","bo przepustowość spada wtedy do zera"],e:"Bez zapasu nie ma jak odrobić chwilowego spiętrzenia."}]},
+{t:"Ile mrówek w drodze?",tem:"prawo Little’a",od:30,do:34,
+ sc:[["Dr Gęsiopiór","Policzyłam mrówki w korytarzu. Straciłam rachubę przy trzech tysiącach."],["Herlock Sholmes","Wystarczy policzyć wchodzące i zmierzyć, jak długo zostają."]],
+ k:`<ul><li><b>L = λ · W</b></li><li>L: spraw w toku, λ: napływ, W: czas cyklu</li><li>jednostki muszą być zgodne; tydzień = 5 dni roboczych</li></ul>`,
+ q:[{t:"num",q:`Wpływa ${d.lt} spraw tygodniowo, czas cyklu to ${d.wd} dni roboczych. Ile spraw jest w toku?`,a:d.lt/5*d.wd,e:`λ = ${d.lt/5} na dzień, L = ${d.lt/5} · ${d.wd} = ${d.lt/5*d.wd}.`},
+  {t:"num",q:`Liczba spraw w toku: ${d.L2}. Dziennie wpływa i kończy się średnio tyle spraw: ${d.l2}. Ile dni trwa przeciętna sprawa?`,a:d.L2/d.l2,e:`W = L / λ = ${d.L2} / ${d.l2} = ${d.L2/d.l2}.`},
+  {t:"mc",q:"Muzeum ogranicza liczbę otwartych spraw o połowę, a liczba kończonych tygodniowo się nie zmienia. Co z czasem cyklu w stanie ustalonym?",o:["skraca się o połowę","wydłuża się dwukrotnie","nie zmienia się","nie można nic powiedzieć"],e:"W = L / λ."},
+  {t:"mc",q:"Kiedy prawa Little’a NIE wolno stosować wprost?",o:["gdy kolejka stale rośnie (brak stanu ustalonego)","gdy obsługa nie jest w kolejności wpływu","gdy czasy mają dziwny rozkład","gdy spraw jest nieparzyście wiele"],e:"Potrzebny stan ustalony; rozkłady i kolejność obsługi nie mają znaczenia."}]},
+{t:"Budżet z okruchów",tem:"koszt i scenariusze „co jeśli”",od:34,do:41,bud:true,
+ sc:[["Kronikarz",`Rada powiernicza przyznała ${BUDZET} woreczków okruchów. Ani okruszka więcej.`],["Prof. Ostokrzew","Kupmy wszystko!"],["Herlock Sholmes","Nie starczy. A część zakupów nic nie da. Proszę najpierw szukać wąskiego gardła."]],
+ k:`<ul><li>koszt pracy na sprawę = nakład · stawka</li><li>usprawnienie poza wąskim gardłem nie zwiększa zdolności</li><li>krótsza z gałęzi równoległych nie skraca cyklu</li><li>w grze: czekanie przy m osobach ≈ ρ / (1 − ρ) · t / m (grube przybliżenie)</li></ul>`,
+ q:[{t:"num",q:"Najpierw rachunek: konserwacja to 8 h pracy po 90 zł, transport 10 h po 70 zł. Ile złotych kosztują razem na jedną sprawę?",a:1420,e:"8 · 90 + 10 · 70 = 720 + 700 = 1420 zł."}]},
+{t:"Dedukcja Sholmesa",tem:"synteza",od:41,do:45,
+ sc:[["Herlock Sholmes","Zebrałem wszystkich, bo ktoś opóźniał przyjęcie portretu."],["Wilkołak z portretu","(udaje, że jest akwarelą)"],["Herlock Sholmes","Poszlaki są trzy. Proszę mi pomóc nie oskarżyć niewinnej mrówki."]],
+ k:`<ul><li>diabelski czworokąt: czas, koszt, jakość, elastyczność</li><li>kolejność pracy analityka: dane → miary → wąskie gardło → scenariusze → wdrożenie i pomiar</li></ul>`,
+ q:[{t:"mc",q:"Rejestratorka pracuje 2 h na sprawę przy obciążeniu 45%. Konserwator: 8 h (z poprawkami), 2 osoby, 90%. Transport: 10 h, 3 osoby, 75%. Kogo oskarżyć o korek?",o:["konserwację: najwyższe obciążenie","transport: najdłuższa praca","rejestrację: jest pierwsza","wilkołaka: z zasady"],e:"Najdłuższa praca to nie to samo co najwyższe obciążenie."},
+  {t:"dop",q:"Który wymiar czworokąta poprawia się przede wszystkim?",el:[["mniej błędnych umów","jakość"],["tańszy transport","koszt"],["przyjmowanie także eksponatów nietypowych","elastyczność"],["krótsze czekanie galerii","czas"]],e:"Rzadko udaje się poprawić wszystkie cztery naraz."},
+  {t:"ord",q:"Proszę ułożyć postępowanie analityka.",el:["zebrać dziennik zdarzeń","policzyć miary czasu","znaleźć wąskie gardło","porównać scenariusze","wdrożyć i zmierzyć ponownie"],e:"Bez ostatniego kroku nie wiadomo, czy pomogło."}]}
+]}
+const SL=[["czas pracy (processing time)","Czas faktycznej obsługi."],["czas oczekiwania (waiting time)","Sprawa leży."],["czas cyklu (cycle time)","Od wpływu do zamknięcia sprawy."],["efektywność czasu cyklu","Czas pracy podzielony przez czas cyklu."],["dziennik zdarzeń (event log)","Zapis: sprawa, czynność, czas."],["percentyl","Wartość, poniżej której mieści się zadany odsetek spraw."],["zdolność przerobowa (capacity)","Ile spraw można obsłużyć w jednostce czasu."],["obciążenie ρ (utilization)","Napływ podzielony przez zdolność."],["wąskie gardło (bottleneck)","Zasób o najwyższym obciążeniu."],["prawo Little’a","L = λ · W."],["AND, XOR","Bramka równoległa; bramka wykluczająca."],["M/M/1","Najprostszy model kolejki z jednym wykonawcą."]];
+/* ---------- budżet ---------- */
+const CELE_B=[["wszystkie obciążenia najwyżej 80%",r=>r.max<=.801],["czas cyklu najwyżej 45 h",r=>r.cykl<=45],["oba powyższe i wydane najwyżej 11 woreczków",r=>r.max<=.801&&r.cykl<=45&&r.koszt<=11]];
+const budPkt=()=>10*Math.max(0,...S.bud.hist.map(h=>CELE_B.filter(c=>c[1](model(h))).length));
+/* ---------- stan i punkty ---------- */
+let D=dane(S.nr),R=sale(D);
+const ILE=R.reduce((s,r)=>s+r.q.length,0),MAKS=ILE*10+30;
+const O=()=>Object.values(S.odp);
+const moje=()=>O().reduce((s,o)=>s+o.pkt,0)+budPkt();
+const rywal=()=>O().reduce((s,o)=>s+(o.koniec?10-o.pkt:o.proby*3),0)+(S.bud.koniec?30-budPkt():0);
+const gotowy=k=>R[k].q.every((_,i)=>S.odp[k+"-"+i]?.koniec)&&(!R[k].bud||S.bud.koniec);
+const otwarty=k=>k===0||gotowy(k-1);
+const wszystko=()=>R.every((_,k)=>gotowy(k));
+const NAZ={c:"Muzeum Fitzwilliama",o:"Ashmolean Museum"};
+function punkty(){const c=S.str==="c"?moje():rywal(),o=S.str==="c"?rywal():moje();
+ $("#wc").textContent=`Cambridge ${c} 🐜`;$("#wo").textContent=`${o} 🐜 Oksford`;$("#lc").style.width=100*c/MAKS+"%";$("#lo").style.width=100*o/MAKS+"%";
+ document.querySelectorAll(".tabliczka .et").forEach(t=>t.textContent="ułożono "+Math.round(100*moje()/MAKS)+"%")}
+/* ---------- portret z mrówek (rysunek własny) ---------- */
+const W=300,H=360;
+const CELE=(()=>{const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+ const f=(col,pts)=>{g.fillStyle=col;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()};
+ const el=(col,x,y,a,b,r=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
+ f("#222",[[40,360],[62,285],[115,255],[185,255],[238,285],[260,360]]);          // surdut
+ f("#fff",[[120,258],[150,325],[180,258],[165,248],[135,248]]);                  // żabot
+ f("#222",[[80,130],[66,28],[132,88]]);f("#222",[[220,130],[234,28],[168,88]]);   // uszy
+ f("#888",[[87,106],[80,54],[115,88]]);f("#888",[[213,106],[220,54],[185,88]]);
+ f("#555",[[75,130],[110,85],[150,74],[190,85],[225,130],[248,185],[214,182],[222,225],[180,235],[150,262],[120,235],[78,225],[86,182],[52,185]]);
+ f("#aaa",[[125,165],[175,165],[190,218],[150,248],[110,218]]);                   // pysk
+ el("#fff",118,145,17,10,.2);el("#fff",182,145,17,10,-.2);el("#111",121,146,6,8);el("#111",179,146,6,8);
+ f("#111",[[135,185],[165,185],[150,201]]);g.strokeStyle="#111";g.lineWidth=5;g.beginPath();g.moveTo(150,200);g.lineTo(150,214);g.moveTo(124,214);g.quadraticCurveTo(150,232,176,214);g.stroke();
+ f("#fff",[[131,220],[137,234],[142,223]]);f("#fff",[[169,220],[163,234],[158,223]]);
+ const d=g.getImageData(0,0,W,H).data,P=[];
+ for(let y=3;y<H;y+=6)for(let x=3;x<W;x+=6){const i=(y*W+x)*4;if(d[i+3]>200){const v=d[i];if(v>235)continue;P.push({x:x+(y%12?1.5:-1.5),y,r:v<60?3.1:v<120?2.4:v<150?1.9:1.3})}}
+ let h=7;for(let i=P.length-1;i>0;i--){h=(h*48271)%2147483647;const j=h%(i+1);[P[i],P[j]]=[P[j],P[i]]}
+ return P})();
+const MR=CELE.map((c,i)=>({x:Math.random()*W,y:Math.random()*H,a:Math.random()*6.3,c}));
+let plotno=null,anim=0;const spokoj=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function klatka(){
+ if(plotno&&plotno.isConnected){const g=plotno.getContext("2d");g.clearRect(0,0,W,H);
+  const n=Math.round(MR.length*moje()/MAKS);
+  MR.forEach((m,i)=>{let r=1.5;
+   if(i<n){const k=spokoj?1:.04;m.x+=(m.c.x-m.x)*k;m.y+=(m.c.y-m.y)*k;r=m.c.r}
+   else if(i%4===0){if(!spokoj){m.a+=(Math.random()-.5)*.6;m.x=(m.x+Math.cos(m.a)*.7+W)%W;m.y=(m.y+Math.sin(m.a)*.7+H)%H}}else return;
+   g.fillStyle="#2a1a10";g.beginPath();g.arc(m.x,m.y,r,0,7);g.fill();
+   if(r<2.5){g.beginPath();g.arc(m.x+r*1.4,m.y,r*.6,0,7);g.fill()}})}
+ anim=requestAnimationFrame(klatka)}
+const rama=()=>`<div class="rama"><canvas width="${W}" height="${H}" role="img" aria-label="Portret młodego wilkołaka układany przez mrówki"></canvas></div><p class="tabliczka">Yaciey z Pcimia, „Portret młodego wilkołaka” · mrówki cesarskie na płótnie<br><span class="et">ułożono ${Math.round(100*moje()/MAKS)}%</span></p>`;
+/* ---------- zegar i nawigacja ---------- */
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+setInterval(()=>{if(!S.start)return;const ms=Date.now()-S.start;$("#zegar").textContent=ms<MIN*60000?mmss(ms)+" / "+MIN+":00":mmss(ms)+" · po czasie"},1000);
+const idz=h=>{location.hash===("#"+h)?render():location.hash=h};
+addEventListener("hashchange",()=>render());
+$("#bSale").onclick=()=>idz("sale");$("#bSl").onclick=()=>$("#sl").showModal();$("#slX").onclick=()=>$("#sl").close();
+$("#slL").innerHTML=SL.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("");
+let rzT=0,symT=0;
+function render(){clearInterval(rzT);clearInterval(symT);const h=location.hash.slice(1);$("#pasek").hidden=h==="rzutnik";punkty();
+ const m=h.match(/^sala-(\d)$/);
+ if(h==="rzutnik")rzutnik();else if(h==="final"&&S.start&&wszystko())final_();else if(m&&S.start&&R[+m[1]]&&otwarty(+m[1]))sala(+m[1]);else start();
+ plotno=E.querySelector(".rama canvas");scrollTo(0,0)}
+function start(){const nowy=!S.start;
+ E.innerHTML=`<span class="et">Analiza i modelowanie procesów biznesowych · Wykład 5 · analiza ilościowa</span>
+ <h1>Portret młodego wilkołaka</h1><p class="tabliczka">Sprawa o liczby</p>
+ <p>Muzeum Fitzwilliama z Cambridge i Ashmolean Museum z Oksfordu biją się o żywe arcydzieło. Yaciey z Pcimia ogłosił: portret dostanie ten, kto <b>policzy</b> swój proces. Herlock Sholmes szuka współpracowników.</p>
+ ${rama()}
+ ${nowy?`<div class="dwa"><button class="btn" data-s="c" aria-pressed="${S.str==="c"}">Cambridge<br>Fitzwilliam</button><button class="btn" data-s="o" aria-pressed="${S.str==="o"}">Oksford<br>Ashmolean</button></div>
+ <label class="et" for="imie">Imię i nazwisko</label><input id="imie" maxlength="60" autocomplete="name">
+ <label class="et" for="nr">Numer albumu (od niego zależą Państwa liczby)</label><input id="nr" inputmode="numeric" maxlength="12">
+ <p class="zle" id="blad" role="alert"></p>
+ <button class="btn gl" id="go">Wysyłam pierwsze mrówki</button>`:`<p class="et">${esc(S.imie)} · album ${esc(S.nr)} · dla: ${NAZ[S.str]}</p>`}
+ <p style="font-size:.95rem">Dobra odpowiedź za pierwszym razem: 10 mrówek 🐜, za drugim 5, za trzecim 2. Utracone mrówki idą do konkurencji. Czas: ${MIN} minut. Warto mieć pod ręką kalkulator i kartkę.</p>
+ <ol class="sale">${R.map((r,k)=>`<li><button data-k="${k}" ${nowy||!otwarty(k)?"disabled":""}><span>Sala ${k+1}. ${r.t}<small>${r.tem} · min ${r.od}–${r.do}</small></span><span>${!nowy&&gotowy(k)?"✓":""}</span></button></li>`).join("")}
+ <li><button data-k="f" ${wszystko()?"":"disabled"}><span>Finał: wernisaż</span><span>🖼️</span></button></li></ol>
+ <p class="et">Fikcja literacka. Gra nie ma związku z wymienionymi muzeami; postacie, wydarzenia i liczby są zmyślone.</p>`;
+ E.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.str=b.dataset.s;E.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));punkty()});
+ if(nowy)$("#go").onclick=()=>{const i=$("#imie").value.trim(),n=$("#nr").value.trim();
+  if(!i||!/^\d{3,12}$/.test(n))return void($("#blad").textContent="Proszę podać imię i nazwisko oraz numer albumu (same cyfry).");
+  S.imie=i;S.nr=n;S.start=Date.now();D=dane(n);R=sale(D);zapisz();idz("sala-0")};
+ E.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>idz(b.dataset.k==="f"?"final":"sala-"+b.dataset.k))}
+function sala(k){const r=R[k];
+ E.innerHTML=`<span class="et">Sala ${k+1} z ${R.length} · ${r.tem}</span><h2>${r.t}</h2>
+ <div class="scena">${r.sc.map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join("")}</div>
+ <div class="karta"><span class="et">Ściąga</span><div>${r.k}</div></div>${r.extra?`<div class="material">${r.extra}</div>`:""}<div id="SYM"></div><div class="kol" id="Z"></div><div class="kol" id="B"></div>${rama()}<div class="rzad" id="N"></div>`;
+ r.q.forEach((q,i)=>$("#Z").appendChild(zadanie(k,i,q)));if(r.sym)symulator();if(r.bud)budzet(k);nawi(k)}
+function nawi(k){const ost=k===R.length-1;$("#N").innerHTML=`<button class="btn" id="w">← Sale</button><button class="btn gl" id="d" ${gotowy(k)?"":"disabled"}>${ost?"Na wernisaż →":"Następna sala →"}</button>`;
+ $("#w").onclick=()=>idz("sale");$("#d").onclick=()=>idz(ost?"final":"sala-"+(k+1))}
+function tasuj(id,n){let a=los(id+"|"+S.nr).mix([...Array(n).keys()]);if(n>2&&a.every((v,i)=>v===i))a.push(a.shift());return a}
+function zadanie(k,i,q){
+ const id=k+"-"+i,el=document.createElement("section");el.className="zad";el.id="z"+id;
+ const o=S.odp[id]||{proby:0,koniec:false,pkt:0,zle:[]};let tor=[],wyb=[],info="";
+ const wynik=(ok,j)=>{if(o.koniec)return;S.odp[id]=o;
+  if(ok){o.pkt=[10,5,2][o.proby];o.koniec=true;info=""}else{o.proby++;if(j!==undefined)o.zle.push(j);if(o.proby>=3)o.koniec=true}
+  zapisz();rys();punkty();nawi(k)};
+ function rys(){el.classList.toggle("koniec",o.koniec);let s="";const dis=o.koniec?"disabled":"";
+  if(q.t==="mc")s=`<div class="kol">${tasuj(id,q.o.length).map(j=>`<button class="opcja${o.zle.includes(j)?" zla":""}${o.koniec&&j===0?" dobra":""}" data-j="${j}" ${o.koniec||o.zle.includes(j)?"disabled":""}>${q.o[j]}</button>`).join("")}</div>`;
+  if(q.t==="num")s=`<input inputmode="decimal" aria-label="odpowiedź" placeholder="wynik" value="${o.koniec?pl(q.a,q.tol===.6?0:q.tol===.11?1:2):""}" ${dis}><button class="btn" data-ok ${dis}>Sprawdź</button>`;
+  if(q.t==="ord"){const p=o.koniec?q.el.map((_,j)=>j):tor;
+   s=`<div class="tor">${p.map((j,n)=>`<button class="zeton" data-t="${n}" ${dis}>${n+1}. ${q.el[j]}</button>`).join("")||'<span class="et">tu powstanie kolejność</span>'}</div>
+   ${o.koniec?"":`<div class="pula">${tasuj(id,q.el.length).filter(j=>!tor.includes(j)).map(j=>`<button class="zeton" data-p="${j}">${q.el[j]}</button>`).join("")}</div><button class="btn" data-ok ${tor.length===q.el.length?"":"disabled"}>Sprawdź kolejność</button>`}`}
+  if(q.t==="dop"){const kat=q.el.map(x=>x[1]),perm=tasuj(id+"k",kat.length);
+   s=`<div class="dop">${q.el.map(([t,c],j)=>`<span>${t}</span><select data-n="${j}" aria-label="${esc(t)}" ${dis}><option value="">wybierz…</option>${perm.map(x=>`<option ${(o.koniec?kat[x]===c:wyb[j]===kat[x])?"selected":""}>${kat[x]}</option>`).join("")}</select>`).join("")}</div>${o.koniec?"":'<button class="btn" data-ok>Sprawdź</button>'}`}
+  const st=o.koniec?(o.pkt?`<span class="ok">+${o.pkt} 🐜</span>`:'<span class="zle">mrówki poszły do konkurencji</span>'):(o.proby?`<span class="zle">pudło ${o.proby}/3</span>`:"");
+  el.innerHTML=`<div class="rzad"><span class="et">Zadanie ${i+1}</span>${st}</div><p>${q.q}</p>${s}${info&&!o.koniec?`<p class="zle">${info}</p>`:""}${o.koniec?`<p class="wyj">${q.e}</p>`:""}`;
+  if(o.koniec)return;
+  el.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>wynik(+b.dataset.j===0,+b.dataset.j));
+  el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{tor.push(+b.dataset.p);rys()});
+  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tor.splice(+b.dataset.t,1);rys()});
+  el.querySelectorAll("select").forEach(x=>x.onchange=()=>wyb[+x.dataset.n]=x.value);
+  const ok=el.querySelector("[data-ok]"),inp=el.querySelector("input");
+  if(inp)inp.onkeydown=e=>{if(e.key==="Enter")ok.click()};
+  if(ok)ok.onclick=()=>{
+   if(q.t==="num"){const v=Number(inp.value.replace(/[\s%]/g,"").replace(",","."));if(!inp.value.trim()||isNaN(v))return inp.focus();info="Jeszcze nie.";wynik(Math.abs(v-q.a)<=(q.tol||0)+1e-9)}
+   if(q.t==="ord"){const d=tor.filter((j,n)=>j===n).length;info=`Na swoim miejscu: ${d} z ${q.el.length}.`;const good=d===q.el.length;tor=[];wynik(good)}
+   if(q.t==="dop"){if(q.el.some((_,j)=>!wyb[j])){info="Proszę wypełnić wszystkie wiersze.";return rys()}const d=q.el.filter((x,j)=>wyb[j]===x[1]).length;info=`Poprawnie: ${d} z ${q.el.length}.`;wynik(d===q.el.length)}
+  }}
+ rys();return el}
+/* ---------- symulator kolejki ---------- */
+function symulator(){
+ $("#SYM").innerHTML=`<div class="zad"><span class="et">Doświadczenie (bez punktów)</span>
+ <label for="rho">Obciążenie: <b id="rv"></b></label><input type="range" id="rho" min="30" max="95" step="5" value="50">
+ <canvas id="kol" width="320" height="130" role="img" aria-label="Kolejka mrówek do wilkołaka"></canvas>
+ <p class="et" id="st"></p></div>`;
+ const c=$("#kol"),g=c.getContext("2d");let rho=.5,kolejka=0,ob=false,t=0,pole=0,hist=[];
+ const wykl=a=>-Math.log(1-Math.random())/a;let nast=wykl(rho),kon=Infinity;
+ const reset=()=>{rho=$("#rho").value/100;$("#rv").textContent=pct(rho);kolejka=0;ob=false;t=0;pole=0;hist=[];nast=wykl(rho);kon=Infinity};
+ $("#rho").oninput=reset;reset();
+ symT=setInterval(()=>{const do_=t+1.2;
+  while(Math.min(nast,kon)<=do_){const z=Math.min(nast,kon);pole+=kolejka*(z-t);t=z;
+   if(nast<=kon){if(ob)kolejka++;else{ob=true;kon=t+wykl(1)}nast=t+wykl(rho)}
+   else if(kolejka){kolejka--;kon=t+wykl(1)}else{ob=false;kon=Infinity}}
+  pole+=kolejka*(do_-t);t=do_;hist.push(kolejka);if(hist.length>160)hist.shift();
+  g.clearRect(0,0,320,130);g.font="28px serif";g.fillText("🐺",4,34);if(ob)g.fillText("🐜",40,34);
+  g.font="15px serif";for(let i=0;i<Math.min(kolejka,26);i++)g.fillText("🐜",80+(i%13)*18,18+Math.floor(i/13)*20);
+  const sz=getComputedStyle(document.body).color;g.fillStyle=sz;g.font="11px monospace";if(kolejka>26)g.fillText("+"+(kolejka-26),80,60);
+  g.fillText("długość kolejki w czasie",4,72);const mx=Math.max(8,...hist);g.fillStyle="#a07a24";
+  hist.forEach((v,i)=>g.fillRect(i*2,130-v/mx*52,2,v/mx*52));g.fillStyle=sz;
+  $("#st").textContent=`teraz czeka: ${kolejka} · średnio w tej próbie: ${pl(pole/t,1)} · teoria (długo uśredniana): ${pl(rho*rho/(1-rho),1)}`},120)}
+/* ---------- sala budżetowa ---------- */
+function budzet(k){const B=S.bud,el=$("#B");
+ const wyniki=h=>{const r=model(h);return`${tabela(["stanowisko","m","ρ","czas"],r.st.map(s=>[s.n,s.m,pct(s.rho),pl(s.T,1)+" h"]))}
+  <p>Czas cyklu: <b>${pl(r.cykl,1)} h</b> · wydano: <b>${r.koszt}</b></p><ul class="cele">${CELE_B.map(c=>`<li class="${c[1](r)?"ok":"zle"}">${c[1](r)?"✓":"✗"} ${c[0]}</li>`).join("")}</ul>`};
+ const rys=()=>{const koszt=model(B.wyb).koszt;
+  el.innerHTML=`<section class="zad${B.koniec?" koniec":""}"><div class="rzad"><span class="et">Zadanie 2 · miesiąc próbny</span><span class="et">${B.koniec?`+${budPkt()} 🐜`:`próby: ${B.proby}/3`}</span></div>
+  <p>Wpływa ${NAPLYW} spraw tygodniowo. Rejestracja → konserwacja (25% poprawek) → ubezpieczenie ∥ aklimatyzacja → transport. Dziś:</p>${wyniki([])}
+  <p><b>Cele (po 10 🐜 za każdy spełniony w najlepszej próbie):</b> ${CELE_B.map(c=>c[0]).join("; ")}.</p>
+  <p class="et">Czas kroku to czekanie plus praca (przybliżony model kolejki). Wyniki widać dopiero po próbie, więc warto najpierw policzyć.</p>
+  ${B.koniec?"":SRODKI.map(s=>`<label class="srodek"><input type="checkbox" value="${s.id}" ${B.wyb.includes(s.id)?"checked":""}><span>${s.n}<small>${s.o}</small></span><b>${s.c}</b></label>`).join("")+
+  `<p>Koszt wyboru: <b class="${koszt>BUDZET?"zle":""}">${koszt} / ${BUDZET}</b> woreczków</p><button class="btn gl" id="prob" ${koszt>BUDZET||!B.wyb.length?"disabled":""}>Uruchom miesiąc próbny</button>${B.proby?'<button class="btn" id="dosc">Zostaję przy najlepszym wyniku</button>':""}`}
+  ${B.hist.map((h,i)=>`<div class="karta"><span class="et">Próba ${i+1}: ${SRODKI.filter(s=>h.includes(s.id)).map(s=>s.n).join(", ")}</span>${wyniki(h)}</div>`).reverse().join("")}</section>`;
+  el.querySelectorAll("input[type=checkbox]").forEach(x=>x.onchange=()=>{B.wyb=[...el.querySelectorAll("input:checked")].map(y=>y.value);zapisz();rys()});
+  const koniec=()=>{B.koniec=true};const po=()=>{zapisz();rys();punkty();nawi(k)};
+  if($("#prob"))$("#prob").onclick=()=>{B.hist.push([...B.wyb]);B.proby++;if(B.proby>=3||budPkt()===30)koniec();po()};
+  if($("#dosc"))$("#dosc").onclick=()=>{koniec();po()}};
+ rys()}
+/* ---------- finał i rzutnik ---------- */
+function kod(imie,nr,str,p){let h=5381;for(const c of (imie||"").trim().toLowerCase()+"|"+String(nr).trim()+"|"+str+"|"+p+"|AiMPB-W5")h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36).toUpperCase().slice(-6).padStart(6,"0")}
+function final_(){const p=moje(),pr=p/MAKS;
+ const ranga=pr>=.9?"Pierwszy Współpracownik Sholmesa":pr>=.7?"Inspektor od wąskich gardeł":pr>=.5?"Rachmistrz okruchów":"Wolontariusz przy mrowisku";
+ const losy=pr>=.7?`Mrówki cesarskie maszerują do ${S.str==="c"?"Cambridge":"Oksfordu"}. Konkurencja twierdzi, że zawsze wolała akwarele.`:pr>=.5?`Większość mrówek wybrała ${NAZ[S.str]}, ale lewe ucho wilkołaka zamieszkało u konkurencji.`:"Mrówki w większości przeszły na drugą stronę. Zostawiły uprzejmy liścik z prośbą o przeliczenie.";
+ E.innerHTML=`<span class="et">Finał</span><h2>Wernisaż</h2>${rama()}
+ <div class="scena"><p>${losy}</p><p><b>Herlock Sholmes</b>Winnego nie było. Było stanowisko obciążone w dziewięćdziesięciu procentach i nikt tego nie policzył.</p><p><b>Yaciey</b>A ja przez cały czas miałem obciążenie sto procent. Dlatego do mnie taka kolejka.</p><p><b>Wilkołak z portretu</b>(ziewa; 214 mrówek zmienia miejsce)</p></div>
+ <div class="karta dyplom"><span class="et">Dyplom · AiMPB/W5</span><h2>${esc(S.imie)}</h2><p>album ${esc(S.nr)} · dla: ${NAZ[S.str]}</p><div class="duzy" style="font-size:3rem">${p} / ${MAKS}</div><p>ranga: <b>${ranga}</b></p><p class="et">${new Date().toLocaleString("pl-PL")} · kod: ${kod(S.imie,S.nr,S.str,p)}</p></div>
+ <p>Proszę zrobić zrzut ekranu całego dyplomu i wysłać go przez Platon.</p><button class="btn" id="w">← Sale</button>`;
+ $("#w").onclick=()=>idz("sale")}
+let s0=0;
+function rzutnik(){E.innerHTML=`<span class="et">Tryb prowadzącego · Wykład 5</span><h1>Portret młodego wilkołaka</h1><div class="duzy" id="rz">${MIN}:00</div><button class="btn gl" id="rs">Start (${MIN} minut)</button>
+ <ol>${R.map(r=>`<li>min ${r.od}–${r.do}: ${r.t} <span class="et">${r.tem}</span></li>`).join("")}</ol>
+ <div class="karta"><b>Sprawdzenie kodu z dyplomu</b><label class="et">Imię i nazwisko z dyplomu<input id="vi"></label><label class="et">Numer albumu<input id="vn"></label><label class="et">Muzeum<select id="vs"><option value="c">Muzeum Fitzwilliama</option><option value="o">Ashmolean Museum</option></select></label><label class="et">Liczba mrówek<input id="vp" type="number"></label><p id="vk" class="et">kod: –</p></div>`;
+ $("#rs").onclick=()=>s0=Date.now();rzT=setInterval(()=>{if(s0){const ms=MIN*60000-(Date.now()-s0);$("#rz").textContent=ms>0?mmss(ms):"WERNISAŻ!"}},500);
+ const v=()=>$("#vk").textContent="kod: "+kod($("#vi").value,$("#vn").value,$("#vs").value,$("#vp").value);["#vi","#vn","#vs","#vp"].forEach(x=>$(x).oninput=v)}
+render();klatka();
+</script>
+</body>
+</html>
